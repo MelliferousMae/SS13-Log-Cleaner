@@ -1,0 +1,66 @@
+[hidden]{
+  display:none !important;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white;
+    background-color: #141414;
+}
+
+button, [type="submit"], [type="file"]::file-selector-button {
+    color: white;
+    background-color: rgb(2, 30, 52);
+    border-radius: 1rem;
+    padding: 0.25rem;
+}
+
+h1 {
+    text-align: center;
+}
+
+.main-panels {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    width: 90%;
+}
+
+form {
+    grid-column: 2 / 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.file-select {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+
+    [type="file"] {
+        padding-left: 0.5rem;
+        field-sizing: content;
+    }
+
+    * {
+        vertical-align: middle;
+    }
+}
+
+iframe {
+    grid-column: 1 / 6;
+    height: 80vh;
+    width: 100%;
+}
+
+.editor {
+    display: flex;
+    flex-direction: column;
+    margin: 0rem 1rem;
+    gap: 0.25rem;
+}
+
+#save {
+    margin-top: 4rem;
+}

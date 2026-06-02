@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+    <title>SS13 Log Stripper</title>
+    <link rel="stylesheet" href="styles.css"/>
+</head>
+<body>
+    <h1>Space Station 13<br/>Chat Log Stripper</h1>
+    <section class="main-panels">
+        <form>
+            <div class="file-select">
+                <label for="log-file">Select log file:</label>
+                <input type="file" id="log-file" name="log-file" accept=".html"/>
+            </div>
+            <button type="button" id="open-log">Open log</button>
+        </form>
+        <div class="editor" hidden>
+            <button id="remove-ic">Remove IC</button>
+            <button id="remove-ooc">Remove OOC</button>
+            <button id="remove-looc">Remove LOOC</button>
+            <button id="remove-combat">Remove combat</button>
+            <button id="remove-notice">Remove notices/info</button>
+            <button id="remove-warning">Remove warnings</button>
+            <button id="remove-examine">Remove examines</button>
+            <button id="remove-announce">Remove announcements</button>
+            <button id="remove-misc">Remove miscellaneous</button>
+
+            <button id="save">Save log</button>
+        </div>
+    </section>
+    <script src="script.js"></script>
+</body>
+</html>
