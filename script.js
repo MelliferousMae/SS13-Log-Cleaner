@@ -1,22 +1,79 @@
 let fileName;
 
 function openLog() {
-  var file = document.querySelector("#log-file").files[0];
+  let file = document.querySelector("#log-file").files[0];
   fileName = file.name;
 
-  var reader = new FileReader();
+  let reader = new FileReader();
   reader.onload = function(e) {
-    var contents = e.target.result.replaceAll("\"", "&quot;");
+    const iframeElement = document.createElement("iframe");
+    iframeElement.onload = initHoverButtons;
+    iframeElement.srcdoc = e.target.result;
 
-    const form = document.querySelector("form");
-    form.outerHTML = `<iframe
-    srcdoc="${contents}"
-></iframe>`;
+    const formElement = document.querySelector("form");
+    formElement.before(iframeElement);
+    formElement.remove();
 
     document.querySelector(".editor").toggleAttribute("hidden");
   };
 
   reader.readAsText(file);
+}
+
+function addEmbedStyles() {
+    const iframeDocument = document.querySelector("iframe").contentWindow.document;
+    let cssLink = document.createElement("link") 
+    cssLink.href = "embed.css";
+    cssLink.rel = "stylesheet";
+    iframeDocument.body.appendChild(cssLink).id = "embed-styles";
+}
+
+function removeEmbedStyles() {
+    const iframeDocument = document.querySelector("iframe").contentWindow.document;
+    iframeDocument.getElementById("embed-styles").remove();
+}
+
+function initHoverButtons() {
+    const iframeDocument = document.querySelector("iframe").contentWindow.document;
+    const allMessages = iframeDocument.querySelectorAll(".ChatMessage");
+
+    for (message of allMessages) {
+        message.addEventListener("mouseenter", addButtons);
+        message.addEventListener("mouseleave", removeButtons);
+    }
+
+    addEmbedStyles();
+}
+
+function addButtons() {
+    const overlay = document.createElement("div");
+    overlay.classList.add("overlay");
+
+    const deleteMsgButton = createButton("🗑️", "Remove message", removeMessage);
+    const deleteAboveButton = createButton("⬆", "Remove messages above", removeAbove);
+    const deleteBelowButton = createButton("⬇", "Remove messages below", removeBelow);
+
+    this.appendChild(overlay).append(deleteMsgButton, deleteAboveButton, deleteBelowButton);
+}
+
+function createButton(icon, tooltipText, eventListener) {
+    const button = document.createElement("button");
+    const tooltip = document.createElement("div");
+
+    button.classList.add("overlay-button");
+    button.append(icon);
+
+    tooltip.append(tooltipText);
+    tooltip.role = "tooltip";
+    button.appendChild(tooltip);
+
+    button.addEventListener("click", eventListener);
+
+    return button;
+}
+
+function removeButtons() {
+    this.querySelector(".overlay").remove();
 }
 
 function removeCategory() {
@@ -66,20 +123,27 @@ function removeCategory() {
     }
 }
 
-function removeMessage() {
-
+function removeMessage(e) {
+    this.closest(".ChatMessage").remove();
 }
 
-function removeBefore() {
-
+function removeAbove(e) {
+    const message = this.closest(".ChatMessage");
+    while (message.previousSibling) {
+        message.previousSibling.remove();
+    }
 }
 
-function removeAfter() {
-
+function removeBelow(e) {
+    const message = this.closest(".ChatMessage");
+    while (message.nextSibling) {
+        message.nextSibling.remove();
+    }
 }
 
 function saveLog() {
     const iframeDocument = document.querySelector("iframe").contentWindow.document;
+    removeEmbedStyles();
     const content = `<!doctype html>\n${iframeDocument.documentElement.outerHTML}`;
 
     const link = document.createElement("a");
@@ -88,6 +152,8 @@ function saveLog() {
     link.download = fileName.replace(".html", "-stripped.html");
     link.click();
     URL.revokeObjectURL(link.href);
+
+    addEmbedStyles();
 }
 
 document.querySelector("#open-log").addEventListener("click", openLog);
