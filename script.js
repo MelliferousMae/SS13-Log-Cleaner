@@ -1,8 +1,8 @@
+let fileName;
+
 function openLog() {
   var file = document.querySelector("#log-file").files[0];
-  if (!file) {
-    return;
-  }
+  fileName = file.name;
 
   var reader = new FileReader();
   reader.onload = function(e) {
@@ -20,10 +20,9 @@ function openLog() {
 }
 
 function removeCategory() {
-    const category = this.id;
     let removeQuery;
 
-    switch(category) {
+    switch(this.id) {
         case "remove-say":
             removeQuery = ".say, .smallyell, .yell";
             break;
@@ -80,7 +79,15 @@ function removeAfter() {
 }
 
 function saveLog() {
+    const iframeDocument = document.querySelector("iframe").contentWindow.document;
+    const content = `<!doctype html>\n${iframeDocument.documentElement.outerHTML}`;
 
+    const link = document.createElement("a");
+    const file = new Blob([content], { type: 'text/html' });
+    link.href = URL.createObjectURL(file);
+    link.download = fileName.replace(".html", "-stripped.html");
+    link.click();
+    URL.revokeObjectURL(link.href);
 }
 
 document.querySelector("#open-log").addEventListener("click", openLog);
